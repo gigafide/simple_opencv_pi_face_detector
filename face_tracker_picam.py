@@ -16,6 +16,12 @@ camera.resolution = (320, 240) #a smaller resolution means faster processing
 camera.framerate = 32
 rawCapture = PiRGBArray(camera, size=(320, 240))
 
+# use the flag name provided by this OpenCV version
+if int(cv2.__version__.split(".")[0]) >= 3:
+	cv_flag = cv2.CASCADE_SCALE_IMAGE
+else:
+	cv_flag = cv2.cv.CV_HAAR_SCALE_IMAGE
+
 #give camera time to warm up
 time.sleep(0.1)
 
@@ -25,11 +31,11 @@ for still in camera.capture_continuous(rawCapture, format="bgr", use_video_port=
 	image = still.array
 	gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 	faces = faceCascade.detectMultiScale(
-		image,
+		gray,
 		scaleFactor = 1.1,
 		minNeighbors = 5,
 		minSize=(30, 30),
-		flags = cv2.cv.CV_HAAR_SCALE_IMAGE
+		flags = cv_flag
 	)
 
 	#for each face, draw a green rectangle around it and append to the image
